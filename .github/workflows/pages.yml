@@ -22,8 +22,11 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
+      - name: Check out main branch
         uses: actions/checkout@v4
+        with:
+          ref: refs/heads/main
+          fetch-depth: 0
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload static site
