@@ -1,37 +1,27 @@
-# DW Labs Research Artwork and Visual Assets
+# DW Labs Creative and Computational Archive
 
-Visuals are research assets where they encode equations, geometry, observations, experimental structure, or the development of an idea. They are not automatically decorative illustrations.
+This directory preserves interactive artwork, GPU-rendered visual studies, browser experiences, source assets, and their development history.
 
-## Preservation status
+## Archived runnable experiences
 
-The original equation-generated artwork and historical research visuals have **not yet been fully recovered and inventoried** in this repository. No generated substitute is being presented as an original ASH work.
+- [Recursive Waterfall — WebGL2 / GLSL](shaders/recursive-waterfall/index.html)
+- [ASH.ai Living Lattice — Music, Water, Electricity modes](shaders/living-lattice/index.html)
+- [GrowingUp360 — The Art of Discovery homepage prototype](growingup360/art-of-discovery/index.html)
 
-## Intake register
+These are preserved source artifacts from the DW Labs / GrowingUp360 working library. The files are archived as supplied; they have not been silently rewritten or represented as independently validated scientific models.
 
-For each recovered asset, record:
+## Development approach
 
-| Field | Record |
-| --- | --- |
-| Asset ID | Stable DW Labs identifier |
-| Original filename | Exact source filename |
-| Original format | PNG, SVG, JPG, PDF, source project, etc. |
-| Creation date | Exact date if supported; otherwise mark unknown |
-| Creator / attribution | ASH or other documented contributor |
-| Research connection | Equation, observation, experiment, or manuscript |
-| Source location | Where the original was recovered |
-| Integrity | SHA-256 of the preserved original |
-| Publication copy | Separate derivative, if created |
-| Status | Original recovered / derivative / unresolved |
+- Preserve original source before making improvements.
+- Make enhancements in separate commits or clearly versioned copies.
+- Keep public rendering code separate from confidential research rules and unpublished technical details.
+- Record provenance, author attribution, source platform, dates, and SHA-256 checksums when those details are available and verified.
+- Store preview images separately from runnable source. A screenshot is not a substitute for the code that produced it.
 
-## Handling rules
+## Collaboration
 
-1. Preserve recovered originals unchanged.
-2. Calculate hashes from the original bytes and record the method.
-3. Create publication derivatives separately; never overwrite the source.
-4. Preserve captions, annotations, equation labels, and available chronology.
-5. Mark reconstructed or newly generated visuals clearly as reconstructions or new illustrations.
-6. Do not publish confidential or proprietary visuals without explicit approval.
+Use GitHub Issues for bug reports, browser compatibility notes, rendering observations, and proposed improvements. Submit code changes as pull requests for review. Do not add confidential, personal, third-party copyrighted, or otherwise restricted material without authorization.
 
-## Current state
+## Current limitations
 
-This register is a preservation framework only. It does not claim that missing artwork has been recovered or that placeholder SVGs are original research assets.
+The pages use WebGL2 and require a compatible browser and GPU. The shader recurrence is an illustrative visual implementation where explicitly stated in the source; it must not be described as a validated physical or mathematical discovery. No claim is made that every original asset from every external platform has been recovered.
