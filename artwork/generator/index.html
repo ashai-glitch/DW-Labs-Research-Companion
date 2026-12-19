@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="DW Labs generative art studio — create and export original procedural geometric studies.">
+<title>Generative Art Studio — DW Labs</title>
+<style>
+:root{--bg:#05090d;--panel:#0b141b;--gold:#d8b46b;--cyan:#80d8e5;--text:#e8edf1;--muted:#aebdc7;--line:#293946}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 0%,#142b35 0,transparent 40%),var(--bg);color:var(--text);font:15px/1.55 system-ui,Segoe UI,sans-serif}
+a{color:var(--cyan)}main{max-width:1180px;margin:auto;padding:24px}.top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}.eyebrow{color:var(--gold);letter-spacing:.18em;text-transform:uppercase;font-size:11px;font-weight:700}h1{font-size:clamp(34px,6vw,58px);line-height:1.03;letter-spacing:-.045em;margin:10px 0}.lead{color:var(--muted);max-width:760px}.studio{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;margin-top:28px}.stage,.panel{background:linear-gradient(145deg,#101d25,#081117);border:1px solid var(--line);border-radius:14px;overflow:hidden}.stage{padding:12px;min-width:0}.canvas-wrap{background:#020508;border-radius:9px;overflow:hidden;aspect-ratio:1.2;display:grid;place-items:center}canvas{display:block;width:100%;height:100%;object-fit:contain}.caption{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px;padding:10px 2px 0}.panel{padding:18px}.panel h2{font-size:17px;color:#ead5a5;margin:0 0 12px}.field{margin:14px 0}.field label{display:flex;justify-content:space-between;gap:12px;font-size:13px;margin-bottom:6px}.field output{color:var(--cyan);font-variant-numeric:tabular-nums}select,input[type=number],input[type=text]{width:100%;background:#071017;color:var(--text);border:1px solid #344956;border-radius:7px;padding:10px;font:inherit}input[type=range]{width:100%;accent-color:var(--gold)}.buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px}button,.button{border:1px solid var(--gold);border-radius:7px;background:transparent;color:var(--text);padding:11px 12px;font:600 13px system-ui;cursor:pointer;text-align:center;text-decoration:none}.primary{background:var(--gold);color:#17130b}.wide{grid-column:1/-1}.note{border-top:1px solid var(--line);margin-top:18px;padding-top:14px;color:var(--muted);font-size:12px}.check{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}.check input{accent-color:var(--gold)}@media(max-width:850px){.studio{grid-template-columns:1fr}.canvas-wrap{aspect-ratio:1/1}.panel{order:-1}}
+</style>
+</head>
+<body><main>
+<div class="top"><a href="../../artwork.html">← Art & Visual Research</a><span class="eyebrow">DW Labs · ASH · Creative software</span></div>
+<h1>Generative Art Studio</h1>
+<p class="lead">A browser-based procedural art instrument for exploring recurrence, symmetry, flow, and geometric organization. Adjust the controls, generate a composition, and export the canvas as a PNG.</p>
+<div class="studio">
+<section class="stage" aria-label="Artwork preview"><div class="canvas-wrap"><canvas id="art" width="1400" height="1160" aria-label="Generated geometric artwork"></canvas></div><div class="caption"><span id="status">Ready · deterministic seed</span><span>1400 × 1160 px · PNG export</span></div></section>
+<aside class="panel"><h2>Composition controls</h2>
+<div class="field"><label for="mode">Visual system</label><select id="mode"><option value="lattice">Living lattice</option><option value="orbit">Orbital geometry</option><option value="flow">Flow field</option><option value="fractal">Recursive bloom</option></select></div>
+<div class="field"><label for="palette">Palette</label><select id="palette"><option value="auric">Auric / cyan</option><option value="ember">Ember</option><option value="ocean">Deep ocean</option><option value="mono">Monochrome</option><option value="spectrum">Spectrum</option></select></div>
+<div class="field"><label for="seed">Seed <output id="seedOut">421</output></label><input id="seed" type="number" min="1" max="999999" value="421"></div>
+<div class="field"><label for="complexity">Complexity <output id="complexityOut">7</output></label><input id="complexity" type="range" min="2" max="14" value="7"></div>
+<div class="field"><label for="symmetry">Symmetry <output id="symmetryOut">8</output></label><input id="symmetry" type="range" min="1" max="24" value="8"></div>
+<div class="field"><label for="flow">Flow <output id="flowOut">55</output></label><input id="flow" type="range" min="0" max="100" value="55"></div>
+<div class="field"><label for="scale">Scale <output id="scaleOut">72</output></label><input id="scale" type="range" min="25" max="110" value="72"></div>
+<label class="check"><input id="glow" type="checkbox" checked> Soft luminous edges</label>
+<div class="buttons"><button class="primary" id="generate">Generate</button><button id="random">Surprise me</button><button class="wide" id="download">Export PNG</button></div>
+<p class="note">Each seed and control combination produces a repeatable procedural composition. This is a new generative artwork tool, not a reconstruction of missing original ASH artwork and not a scientific simulation. Your exported image is created locally in your browser.</p>
+</aside></div>
+</main>
+<script>
+(()=> {
+const canvas=document.getElementById('art'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+const palettes={
+ auric:['#d8b46b','#80d8e5','#e8edf1','#426b78','#8c6a3d'],
+ ember:['#ffbd75','#f07855','#f5dfbd','#7d3d37','#e9a64d'],
+ ocean:['#9ce5e9','#4aa6bd','#d5f0e9','#28516b','#718fba'],
+ mono:['#f4f1e8','#b9c4c8','#82949c','#53646d','#e0d9c9'],
+ spectrum:['#ff6b8a','#ffc66d','#72dfcf','#7d9cff','#d9a0ff']
+};
+function randFactory(seed){let s=(Number(seed)||1)>>>0;return()=>{s+=0x6D2B79F5;let t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+function settings(){return{mode:$('mode').value,palette:$('palette').value,seed:Math.max(1,Number($('seed').value)||1),n:+$('complexity').value,sym:+$('symmetry').value,flow:+$('flow').value/100,scale:+$('scale').value/100,glow:$('glow').checked}}
+function draw(){
+ const p=settings(),R=randFactory(p.seed),W=canvas.width,H=canvas.height,cx=W/2,cy=H/2,min=Math.min(W,H),colors=palettes[p.palette];
+ ctx.clearRect(0,0,W,H);ctx.fillStyle='#03080d';ctx.fillRect(0,0,W,H);
+ const bg=ctx.createRadialGradient(cx,cy,10,cx,cy,min*.7);bg.addColorStop(0,'#10232c');bg.addColorStop(1,'#020509');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+ ctx.save();ctx.translate(cx,cy);
+ if(p.glow){ctx.shadowBlur=16;ctx.shadowColor=colors[0]}
+ const line=(color,width,alpha=1)=>{ctx.strokeStyle=color;ctx.lineWidth=width;ctx.globalAlpha=alpha};
+ const radius=min*.39*p.scale;
+ if(p.mode==='orbit'){
+  for(let j=0;j<p.n+3;j++){let rr=radius*(.16+j/(p.n+2)*.95),rot=R()*Math.PI*2;ctx.save();ctx.rotate(rot);line(colors[j%colors.length],2+j%3,.3+.6*R());ctx.beginPath();ctx.ellipse(0,0,rr,rr*(.24+R()*.7),R()*.3,0,Math.PI*2);ctx.stroke();ctx.restore()}
+  for(let i=0;i<p.sym*3;i++){let a=i/(p.sym*3)*Math.PI*2,r=radius*(.3+R()*.68);ctx.beginPath();ctx.arc(Math.cos(a)*r,Math.sin(a)*r,5+R()*16,0,Math.PI*2);ctx.fillStyle=colors[i%colors.length];ctx.globalAlpha=.75;ctx.fill()}
+ }else if(p.mode==='flow'){
+  for(let i=0;i<p.n*95;i++){let a=R()*Math.PI*2,r=Math.sqrt(R())*radius,x=Math.cos(a)*r,y=Math.sin(a)*r,steps=35+Math.floor(R()*55);ctx.beginPath();ctx.moveTo(x,y);for(let k=0;k<steps;k++){let ang=Math.atan2(y,x)+Math.sin(x/min*7+y/min*5+p.seed*.01)*p.flow*2.4+(R()-.5)*.18;x+=Math.cos(ang)*2.7;y+=Math.sin(ang)*2.7;ctx.lineTo(x,y)}line(colors[i%colors.length],1.4,.18+.42*R());ctx.stroke()}
+ }else if(p.mode==='fractal'){
+  function branch(x,y,len,ang,depth){if(depth<=0||len<3)return;let ex=x+Math.cos(ang)*len,ey=y+Math.sin(ang)*len;line(colors[depth%colors.length],1+depth*.28,.3+depth/p.n*.5);ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(ex,ey);ctx.stroke();let bend=(R()-.5)*p.flow*.8;branch(ex,ey,len*(.67+R()*.08),ang+.48+bend,depth-1);branch(ex,ey,len*(.67+R()*.08),ang-.48+bend,depth-1)}
+  for(let i=0;i<p.sym;i++)branch(0,0,radius*.25,Math.PI*2*i/p.sym,p.n);
+ }else{
+  for(let ring=1;ring<=p.n+2;ring++){let rr=radius*ring/(p.n+2);ctx.beginPath();for(let i=0;i<=p.sym*8;i++){let a=i/(p.sym*8)*Math.PI*2,warp=Math.sin(a*p.sym+ring*.7+p.seed*.001)*radius*.025*p.flow+Math.cos(a*p.sym*.5-ring)*radius*.012;let x=Math.cos(a)*(rr+warp),y=Math.sin(a)*(rr+warp);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}line(colors[ring%colors.length],1.4+ring%3*.45,.35+.5*ring/(p.n+2));ctx.stroke()}
+  for(let i=0;i<p.sym;i++){let a=i/p.sym*Math.PI*2;ctx.save();ctx.rotate(a);ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(radius*.12,-radius*.12,radius*.42,-radius*.22,radius*.9,0);ctx.bezierCurveTo(radius*.42,radius*.22,radius*.12,radius*.12,0,0);line(colors[i%colors.length],2,.55);ctx.stroke();ctx.restore()}
+ }
+ // Fine radial registration marks and center.
+ ctx.globalAlpha=.36;for(let i=0;i<p.sym*4;i++){let a=i/(p.sym*4)*Math.PI*2;ctx.beginPath();ctx.moveTo(Math.cos(a)*radius*.94,Math.sin(a)*radius*.94);ctx.lineTo(Math.cos(a)*radius*1.04,Math.sin(a)*radius*1.04);line(colors[i%colors.length],2,.6);ctx.stroke()}
+ ctx.globalAlpha=1;let core=ctx.createRadialGradient(0,0,2,0,0,radius*.12);core.addColorStop(0,colors[2]);core.addColorStop(.2,colors[0]);core.addColorStop(1,'#10212a00');ctx.fillStyle=core;ctx.beginPath();ctx.arc(0,0,radius*.12,0,Math.PI*2);ctx.fill();
+ ctx.restore();
+ // restrained frame and signature
+ ctx.globalAlpha=.7;ctx.strokeStyle='#49616a';ctx.lineWidth=2;ctx.strokeRect(28,28,W-56,H-56);ctx.globalAlpha=.85;ctx.fillStyle=colors[0];ctx.font='22px system-ui';ctx.fillText('DW LABS  /  GENERATIVE STUDY',54,H-54);ctx.fillStyle='#aebdc7';ctx.font='16px system-ui';ctx.fillText('ASH · SEED '+p.seed,54,H-28);ctx.globalAlpha=1;
+ $('status').textContent='Rendered · '+p.mode+' · seed '+p.seed;
+}
+function sync(){for(const id of ['seed','complexity','symmetry','flow','scale'])$(id+'Out').textContent=$(id).value}
+['seed','complexity','symmetry','flow','scale'].forEach(id=>$(id).addEventListener('input',sync));
+$('generate').addEventListener('click',draw);
+$('random').addEventListener('click',()=>{$('seed').value=1+Math.floor(Math.random()*999999);$('mode').selectedIndex=Math.floor(Math.random()*4);$('palette').selectedIndex=Math.floor(Math.random()*5);$('complexity').value=2+Math.floor(Math.random()*13);$('symmetry').value=3+Math.floor(Math.random()*18);$('flow').value=Math.floor(Math.random()*101);sync();draw()});
+['mode','palette','glow'].forEach(id=>$(id).addEventListener('change',draw));
+$('download').addEventListener('click',()=>{draw();const a=document.createElement('a');a.download='DW-Labs-Generative-Study-'+$('seed').value+'.png';a.href=canvas.toDataURL('image/png');a.click()});
+sync();draw();
+})();
+</script></body></html>
