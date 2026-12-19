@@ -18,6 +18,7 @@ a{color:var(--cyan)}main{max-width:1180px;margin:auto;padding:24px}.top{display:
 <section class="stage" aria-label="Artwork preview"><div class="canvas-wrap"><canvas id="art" width="1400" height="1160" aria-label="Generated geometric artwork"></canvas></div><div class="caption"><span id="status">Ready · deterministic seed</span><span>1400 × 1160 px · PNG export</span></div></section>
 <aside class="panel"><h2>Observation &amp; scene controls</h2>
 <div class="field"><label for="mode">Visual system</label><select id="mode"><option value="lattice">Living lattice</option><option value="orbit">Orbital geometry</option><option value="flow">Flow field</option><option value="fractal">Recursive bloom</option></select></div>
+<div class="field"><label for="instrument">Observation instrument</label><select id="instrument"><option value="none">Unaffected procedural view</option><option value="microscope">Microscope · high magnification</option><option value="telescope">Telescope · distant-field optics</option><option value="camera">Camera · sensor capture</option><option value="robot">Robotic vision · machine perception</option><option value="inspection">Industrial inspection · edge emphasis</option></select></div>
 <div class="field"><label for="palette">Palette</label><select id="palette"><option value="auric">Auric / cyan</option><option value="ember">Ember</option><option value="ocean">Deep ocean</option><option value="mono">Monochrome</option><option value="spectrum">Spectrum</option></select></div>
 <div class="field"><label for="seed">Seed <output id="seedOut">421</output></label><input id="seed" type="number" min="1" max="999999" value="421"></div>
 <div class="field"><label for="complexity">Complexity <output id="complexityOut">7</output></label><input id="complexity" type="range" min="2" max="14" value="7"></div>
@@ -65,6 +66,25 @@ function draw(){
  // Fine radial registration marks and center.
  ctx.globalAlpha=.36;for(let i=0;i<p.sym*4;i++){let a=i/(p.sym*4)*Math.PI*2;ctx.beginPath();ctx.moveTo(Math.cos(a)*radius*.94,Math.sin(a)*radius*.94);ctx.lineTo(Math.cos(a)*radius*1.04,Math.sin(a)*radius*1.04);line(colors[i%colors.length],2,.6);ctx.stroke()}
  ctx.globalAlpha=1;let core=ctx.createRadialGradient(0,0,2,0,0,radius*.12);core.addColorStop(0,colors[2]);core.addColorStop(.2,colors[0]);core.addColorStop(1,'#10212a00');ctx.fillStyle=core;ctx.beginPath();ctx.arc(0,0,radius*.12,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+ // Synthetic observation pass: illustrative image-processing treatments, not calibrated optics.
+ const observation=document.createElement('canvas');observation.width=W;observation.height=H;
+ const ox=observation.getContext('2d');ox.drawImage(canvas,0,0);
+ const profiles={
+  none:{zoom:1,blur:0,contrast:1,saturation:1,noise:0,vignette:0},
+  microscope:{zoom:1.48,blur:1.25,contrast:1.22,saturation:1.12,noise:.018,vignette:.16},
+  telescope:{zoom:1.18,blur:.55,contrast:1.15,saturation:.92,noise:.012,vignette:.3},
+  camera:{zoom:1,blur:.35,contrast:1.08,saturation:1,noise:.028,vignette:.08},
+  robot:{zoom:1,blur:0,contrast:1.42,saturation:.62,noise:.008,vignette:0},
+  inspection:{zoom:1,blur:0,contrast:1.7,saturation:.35,noise:.004,vignette:0}
+ };
+ const profile=profiles[p.instrument],detail=p.sensor;
+ ctx.clearRect(0,0,W,H);ctx.save();
+ const cropW=W/profile.zoom,cropH=H/profile.zoom;
+ ctx.filter='blur('+(profile.blur*(1.15-detail*.55))+'px) contrast('+(1+(profile.contrast-1)*detail)+') saturate('+(1+(profile.saturation-1)*detail)+')';
+ ctx.drawImage(observation,(W-cropW)/2,(H-cropH)/2,cropW,cropH,0,0,W,H);ctx.filter='none';
+ if(profile.noise){const img=ctx.getImageData(0,0,W,H),data=img.data,noiseRand=randFactory(p.seed+Math.round(profile.noise*100000)+Math.round(detail*1000));const amount=profile.noise*(1.25-detail*.5)*255;for(let i=0;i<data.length;i+=4){const v=(noiseRand()-.5)*amount;data[i]=Math.max(0,Math.min(255,data[i]+v));data[i+1]=Math.max(0,Math.min(255,data[i+1]+v));data[i+2]=Math.max(0,Math.min(255,data[i+2]+v))}ctx.putImageData(img,0,0)}
+ if(profile.vignette){const vg=ctx.createRadialGradient(cx,cy,min*.2,cx,cy,min*.76);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,'+(profile.vignette*detail)+')');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H)}
  ctx.restore();
  // restrained frame and signature
  ctx.globalAlpha=.7;ctx.strokeStyle='#49616a';ctx.lineWidth=2;ctx.strokeRect(28,28,W-56,H-56);ctx.globalAlpha=.85;ctx.fillStyle=colors[0];ctx.font='22px system-ui';ctx.fillText('DW LABS  /  SYNTHETIC IMAGING STUDY',54,H-54);ctx.fillStyle='#aebdc7';ctx.font='16px system-ui';ctx.fillText('ASH · '+p.instrument.toUpperCase()+' · SEED '+p.seed,54,H-28);ctx.globalAlpha=1;
