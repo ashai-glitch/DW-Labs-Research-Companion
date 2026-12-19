@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DW Labs — Recursive Waterfall Shader Study</title>
+<style>
+:root{color-scheme:dark;--ink:#07111b;--gold:#d8b46b;--teal:#80d8e5}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:#e8edf1;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:1200px;margin:auto;padding:22px}
+header{display:flex;gap:18px;align-items:end;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+.eyebrow{color:var(--gold);letter-spacing:.18em;text-transform:uppercase;font-size:11px;font-weight:700}
+h1{font-size:clamp(25px,4vw,43px);line-height:1.05;margin:6px 0 8px;letter-spacing:-.035em}
+p{color:#b8c5d0;max-width:760px;margin:0}
+.stage{position:relative;border:1px solid #293746;border-radius:16px;overflow:hidden;background:#02070d;box-shadow:0 24px 80px #0008}
+canvas{display:block;width:100%;height:min(68vh,690px);min-height:330px;touch-action:pan-y}
+.badge{position:absolute;left:14px;top:14px;background:#07111bcc;border:1px solid #ffffff22;border-radius:99px;padding:7px 11px;font-size:11px;letter-spacing:.08em;color:#d8e4ed}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 0}
+button{background:#142332;color:#eef5fa;border:1px solid #3a5063;border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--gold)}label{display:flex;gap:8px;align-items:center;color:#c7d2dc;font-size:13px}
+input[type=range]{width:130px;accent-color:var(--gold)}
+.note{border-top:1px solid #263746;padding-top:14px;margin-top:6px;font-size:13px;color:#9eafbd}
+code{color:#e8cf94}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><div class="eyebrow">DW Labs · Shader Study</div><h1>Recursive Waterfall</h1>
+  <p>A real-time WebGL2 study of nested geometry, recursive folding, and flowing light. This is a runnable visual adaptation of the supplied references—not a reconstruction of unreadable source equations.</p></div>
+</header>
+<section class="stage">
+  <canvas id="gl" aria-label="Animated recursive golden geometric shader"></canvas>
+  <div class="badge">LIVE GLSL · GPU RENDERED</div>
+</section>
+<div class="controls">
+  <button id="pause">Pause motion</button>
+  <button id="reset">Reset view</button>
+  <label>Recurrence <input id="folds" type="range" min="3" max="9" value="7"><span id="foldLabel">7</span></label>
+  <label>Flow <input id="flow" type="range" min="0" max="200" value="100"><span id="flowLabel">1.00×</span></label>
+  <label>Glow <input id="glow" type="range" min="30" max="180" value="100"><span id="glowLabel">1.00×</span></label>
+</div>
+<div class="note">
+<strong>Implementation note:</strong> The recurrence function below is an illustrative iterative fold used to produce a recursive, branching appearance. Replace that function with your own recurrence rule when you choose to provide it. The visual design, controls, and GPU rendering shell can remain separate from your private algorithm.
+</div>
+</main>
+<script>
+const canvas=document.getElementById('gl');
+const gl=canvas.getContext('webgl2',{antialias:true,alpha:false});
+if(!gl){document.body.insertAdjacentHTML('beforeend','<p style="padding:20px">This browser does not support WebGL2. Try a recent Chrome or Firefox browser.</p>');throw new Error('WebGL2 unavailable');}
+const vs=`#version 300 es
+in vec2 position;
+out vec2 uv;
+void main(){uv=position*.5+.5;gl_Position=vec4(position,0.,1.);}`;
+const fs=`#version 300 es
+precision highp float;
+in vec2 uv;
+out vec4 outColor;
+uniform vec2 resolution;
+uniform float time;
+uniform float folds;
+uniform float flow;
+uniform float glow;
+uniform vec2 pointer;
+
+#define PI 3.14159265359
+
+// Replace this illustrative recurrence/folding rule with the user's own rule
+// when supplied. It is intentionally isolated from camera and color logic.
+float recursiveField(vec3 p, float t){
+    float scale=1.0;
+    float d=10.0;
+    float a=0.0;
+    for(int i=0;i<9;i++){
+        if(float(i)>=folds) break;
+        p.xy=abs(p.xy);
+        float ang=0.58 + 0.11*sin(t*0.22+float(i)*0.7);
+        mat2 r=mat2(cos(ang),-sin(ang),sin(ang),cos(ang));
+        p.xy=r*(p.xy-vec2(0.34,0.17));
+        p.z=abs(p.z)-0.22;
+        float box=max(max(abs(p.x)-0.23,abs(p.y)-0.23),abs(p.z)-0.23);
+        d=min(d,box/scale);
+        p*=1.72;
+        scale*=1.72;
+        a+=exp(-5.0*abs(length(p.xy)-0.43));
+    }
+    return d;
+}
+vec3 palette(float x){
+    vec3 deep=vec3(0.015,0.055,0.085);
+    vec3 teal=vec3(0.20,0.66,0.76);
+    vec3 gold=vec3(0.92,0.65,0.27);
+    vec3 ivory=vec3(1.0,0.89,0.66);
+    vec3 c=mix(deep,teal,smoothstep(0.05,0.48,x));
+    c=mix(c,gold,smoothstep(0.42,0.78,x));
+    return mix(c,ivory,smoothstep(0.82,1.0,x)*0.7);
+}
+void main(){
+    vec2 q=(gl_FragCoord.xy-0.5*resolution)/resolution.y;
+    float t=time*flow;
+    float yaw=pointer.x*0.8 + 0.22*sin(t*0.16);
+    float pitch=pointer.y*0.55 + 0.12*cos(t*0.13);
+    vec3 ro=vec3(0.0,0.0,4.2);
+    vec3 rd=normalize(vec3(q,-1.75));
+    mat2 ry=mat2(cos(yaw),-sin(yaw),sin(yaw),cos(yaw));
+    mat2 rx=mat2(cos(pitch),-sin(pitch),sin(pitch),cos(pitch));
+    ro.xz=ry*ro.xz; rd.xz=ry*rd.xz;
+    ro.yz=rx*ro.yz; rd.yz=rx*rd.yz;
+    float travel=0.0; float hit=0.0; float glowline=0.0;
+    vec3 p;
+    for(int i=0;i<92;i++){
+        p=ro+rd*travel;
+        p.xy*=1.0+0.06*sin(t*0.3+p.z*1.4);
+        float d=recursiveField(p,t);
+        glowline+=0.004/(0.018+abs(d))*0.018;
+        if(abs(d)<0.0018){hit=1.0;break;}
+        travel+=max(0.012,abs(d)*0.68);
+        if(travel>9.0)break;
+    }
+    float vignette=1.0-smoothstep(0.45,1.35,length(q));
+    float codeLines=pow(max(0.0,sin((q.x*31.0+q.y*5.0+t*0.2)*PI)),28.0);
+    float waterfall=pow(max(0.0,sin((q.x*24.0+sin(q.x*7.0+t*.12))*PI+t*.65)),18.0);
+    float energy=glow*(glowline*0.15+codeLines*0.07+waterfall*0.05);
+    float structure=hit*(0.55+0.45*sin(p.x*34.0+p.y*27.0+p.z*19.0));
+    vec3 col=palette(clamp(structure+energy,0.0,1.0));
+    col+=vec3(0.18,0.48,0.62)*energy*0.6;
+    col*=vignette;
+    col+=vec3(0.08,0.13,0.18)*glowline*0.09;
+    col=col/(1.0+col*0.42);
+    outColor=vec4(col,1.0);
+}`;
+function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;}
+const program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);
+if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program));
+gl.useProgram(program);
+const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
+const loc=gl.getAttribLocation(program,'position');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+const U={resolution:gl.getUniformLocation(program,'resolution'),time:gl.getUniformLocation(program,'time'),folds:gl.getUniformLocation(program,'folds'),flow:gl.getUniformLocation(program,'flow'),glow:gl.getUniformLocation(program,'glow'),pointer:gl.getUniformLocation(program,'pointer')};
+let start=performance.now(),paused=false,pausedAt=0,elapsed=0,px=0,py=0;
+function resize(){const dpr=Math.min(devicePixelRatio||1,1.7),w=Math.floor(canvas.clientWidth*dpr),h=Math.floor(canvas.clientHeight*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);}}
+canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();px=(e.clientX-r.left)/r.width-.5;py=(e.clientY-r.top)/r.height-.5;});
+const folds=document.getElementById('folds'),flow=document.getElementById('flow'),glow=document.getElementById('glow');
+folds.oninput=()=>document.getElementById('foldLabel').textContent=folds.value;
+flow.oninput=()=>document.getElementById('flowLabel').textContent=(flow.value/100).toFixed(2)+'×';
+glow.oninput=()=>document.getElementById('glowLabel').textContent=(glow.value/100).toFixed(2)+'×';
+document.getElementById('pause').onclick=()=>{if(!paused){paused=true;pausedAt=performance.now();document.getElementById('pause').textContent='Resume motion';}else{start+=performance.now()-pausedAt;paused=false;document.getElementById('pause').textContent='Pause motion';}};
+document.getElementById('reset').onclick=()=>{px=0;py=0;folds.value=7;flow.value=100;glow.value=100;folds.oninput();flow.oninput();glow.oninput();};
+function frame(now){resize();elapsed=(paused?pausedAt:now)-start;gl.uniform2f(U.resolution,canvas.width,canvas.height);gl.uniform1f(U.time,elapsed*.001);gl.uniform1f(U.folds,Number(folds.value));gl.uniform1f(U.flow,Number(flow.value)/100);gl.uniform1f(U.glow,Number(glow.value)/100);gl.uniform2f(U.pointer,px,py);gl.drawArrays(gl.TRIANGLES,0,6);requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
