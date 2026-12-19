@@ -10,7 +10,7 @@ This directory preserves interactive artwork, GPU-rendered visual studies, brows
 
 These are preserved source artifacts from the DW Labs / GrowingUp360 working library. The files are archived as supplied; they have not been silently rewritten or represented as independently validated scientific models.
 
-## Development approach
+- [TomoGalv — Light, Time & Curvature (black-hole lensing and time-dilation study)](cosmology/tomogalv-black-hole-lensing/index.html)\n\n## Development approach
 
 - Preserve original source before making improvements.
 - Make enhancements in separate commits or clearly versioned copies.
