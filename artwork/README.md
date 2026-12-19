@@ -4,13 +4,15 @@ This directory preserves interactive artwork, GPU-rendered visual studies, brows
 
 ## Archived runnable experiences
 
+- [Generative Art Studio](generator/index.html) — procedural geometric art instrument with repeatable seeds and PNG export.
 - [Recursive Waterfall — WebGL2 / GLSL](shaders/recursive-waterfall/index.html)
 - [ASH.ai Living Lattice — Music, Water, Electricity modes](shaders/living-lattice/index.html)
 - [GrowingUp360 — The Art of Discovery homepage prototype](growingup360/art-of-discovery/index.html)
+- [TomoGalv — Light, Time & Curvature](cosmology/tomogalv-black-hole-lensing/index.html)
 
-These are preserved source artifacts from the DW Labs / GrowingUp360 working library. The files are archived as supplied; they have not been silently rewritten or represented as independently validated scientific models.
+The archived shader and homepage files are preserved source artifacts from the DW Labs / GrowingUp360 working library. They have not been silently rewritten or represented as independently validated scientific models. The Generative Art Studio is a new procedural software addition, clearly separated from recovered original artwork.
 
-- [TomoGalv — Light, Time & Curvature (black-hole lensing and time-dilation study)](cosmology/tomogalv-black-hole-lensing/index.html)\n\n## Development approach
+## Development approach
 
 - Preserve original source before making improvements.
 - Make enhancements in separate commits or clearly versioned copies.
@@ -24,4 +26,4 @@ Use GitHub Issues for bug reports, browser compatibility notes, rendering observ
 
 ## Current limitations
 
-The pages use WebGL2 and require a compatible browser and GPU. The shader recurrence is an illustrative visual implementation where explicitly stated in the source; it must not be described as a validated physical or mathematical discovery. No claim is made that every original asset from every external platform has been recovered.
+The generator uses deterministic procedural drawing in the browser; it is a creative instrument, not a validated scientific model. Archived shader pages use WebGL2 and require a compatible browser and GPU. Where a recurrence function is explicitly labeled illustrative, it must not be described as a validated physical or mathematical discovery. No claim is made that every original asset from every external platform has been recovered.
