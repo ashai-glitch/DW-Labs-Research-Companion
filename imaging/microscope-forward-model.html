@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="DW Labs microscope forward-model calculator: numerical aperture, diffraction-limited resolution and camera sampling.">
+<title>Microscope Forward Model — DW Labs</title>
+<link rel="stylesheet" href="../../site.css">
+<style>
+main{max-width:1040px}.panel{background:linear-gradient(145deg,#101d25,#091117);border:1px solid var(--line);border-radius:14px;padding:22px;margin:22px 0}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.field label{display:flex;justify-content:space-between;gap:12px;color:var(--text);font-weight:650}.field input,.field select{width:100%;margin-top:9px;accent-color:var(--cyan)}.field input[type=number],.field select{background:#071018;color:var(--text);border:1px solid var(--line);border-radius:7px;padding:10px}.unit{color:var(--gold);font-variant-numeric:tabular-nums}.results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.metric{padding:16px;border:1px solid var(--line);border-radius:10px;background:#071018}.metric b{display:block;font-size:clamp(20px,3vw,30px);color:var(--gold);font-variant-numeric:tabular-nums}.metric span{font-size:13px;color:var(--muted)}.status{padding:13px 15px;border-left:3px solid var(--cyan);background:#0b1920;border-radius:5px;color:var(--muted)}.formula{font-family:ui-monospace,monospace;color:#e9d5a5;overflow-wrap:anywhere}.note{font-size:13px;color:var(--muted)}button{background:var(--gold);color:#17130b;border:0;border-radius:7px;padding:10px 14px;font-weight:700;cursor:pointer}.bar{height:10px;background:#1b2a33;border-radius:99px;overflow:hidden;margin-top:8px}.bar>i{display:block;height:100%;width:0;background:var(--cyan)}@media(max-width:700px){.controls,.results{grid-template-columns:1fr}.panel{padding:16px}}
+</style>
+</head>
+<body><main>
+<p><a href="../../index.html">← DW Labs home</a> · <a href="../../imaging-systems.html">Imaging systems</a> · <a href="../../artwork.html">Art & visuals</a></p>
+<p class="eyebrow">DW Labs · ASH · Instrument model 001</p>
+<h1>Microscope forward model</h1>
+<p class="lead">A bounded, interactive calculator for diffraction-limited lateral resolution and whether a camera's pixel sampling can capture that detail. Change the instrument assumptions and see the predicted limits update.</p>
+<section class="panel">
+<h2>Instrument inputs</h2>
+<div class="controls">
+<div class="field"><label for="wavelength">Illumination wavelength <span class="unit" id="wlv">550 nm</span></label><input id="wavelength" type="range" min="380" max="750" step="5" value="550"></div>
+<div class="field"><label for="na">Objective numerical aperture <span class="unit" id="nav">0.75</span></label><input id="na" type="range" min="0.10" max="1.49" step="0.01" value="0.75"></div>
+<div class="field"><label for="medium">Immersion medium</label><select id="medium"><option value="1">Air (n = 1.00)</option><option value="1.33">Water (n = 1.33)</option><option value="1.515">Immersion oil (n = 1.515)</option></select></div>
+<div class="field"><label for="mag">Objective magnification <span class="unit" id="magv">40×</span></label><input id="mag" type="range" min="4" max="100" step="1" value="40"></div>
+<div class="field"><label for="pixel">Camera pixel pitch <span class="unit" id="pixelv">6.5 µm</span></label><input id="pixel" type="range" min="1" max="15" step="0.1" value="6.5"></div>
+<div class="field"><label for="tube">Tube-lens / relay factor <span class="unit" id="tubev">1.00×</span></label><input id="tube" type="range" min="0.5" max="2" step="0.05" value="1"></div>
+</div>
+<p class="note">Numerical aperture is constrained by the selected medium: NA = n sin(θ), so NA cannot exceed n. This calculator flags invalid combinations rather than silently accepting them.</p>
+</section>
+<section class="panel">
+<h2>Calculated optical limits</h2>
+<div class="results">
+<div class="metric"><b id="rayleigh">—</b><span>Rayleigh lateral resolution (µm)</span></div>
+<div class="metric"><b id="abbe">—</b><span>Abbe lateral limit (µm)</span></div>
+<div class="metric"><b id="airy">—</b><span>Airy-disk diameter (µm, specimen plane)</span></div>
+<div class="metric"><b id="sample">—</b><span>Camera pixel projected to specimen (µm/px)</span></div>
+<div class="metric"><b id="nyquist">—</b><span>Nyquist sampling target (µm/px or finer)</span></div>
+<div class="metric"><b id="ratio">—</b><span>Sampling adequacy (projected pixel ÷ target)</span></div>
+</div>
+<div class="status" id="verdict" aria-live="polite">Adjust the controls to evaluate the optical and sampling limits.</div>
+<div class="bar" aria-hidden="true"><i id="meter"></i></div>
+</section>
+<section class="panel">
+<h2>Model equations</h2>
+<p class="formula">NA = n sin(θ)</p>
+<p class="formula">Rayleigh lateral resolution: dᵣ = 0.61 λ / NA</p>
+<p class="formula">Abbe lateral limit: dₐ = λ / (2 NA)</p>
+<p class="formula">Airy-disk diameter: D = 1.22 λ / NA</p>
+<p class="formula">Specimen-plane pixel pitch = camera pixel pitch / total magnification</p>
+<p class="formula">Nyquist target ≈ dᵣ / 2 per pixel</p>
+<p>Wavelength is converted from nanometres to micrometres before calculation. Total magnification is objective magnification multiplied by the relay factor. The sampling comparison uses the Rayleigh criterion as a practical reference, not as a universal definition of resolvable detail.</p>
+</section>
+<section class="panel">
+<h2>What this model does—and does not—claim</h2>
+<ul>
+<li><strong>It does:</strong> calculate idealized diffraction-related lateral limits and compare them with projected camera pixel size.</li>
+<li><strong>It does not:</strong> simulate a full point-spread function, coherent or partially coherent transfer, aberrations, coverslip mismatch, illumination nonuniformity, detector quantum efficiency, read noise, specimen scattering, deconvolution, or a specific microscope manufacturer's optical train.</li>
+<li><strong>It is not a measurement:</strong> real performance depends on calibration, objective specifications, illumination, sample preparation, detector properties and the complete optical path.</li>
+</ul>
+<p class="note">This is an educational forward-model prototype. The formulas are established optical approximations; this implementation has not been validated against a physical microscope or certified calibration target.</p>
+</section>
+<p class="muted">Research direction: Anthony Stephano Hart (ASH), DW Labs LLC. Instrument model 001 is a bounded component of the broader observation and imaging systems program.</p>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const ids=["wavelength","na","medium","mag","pixel","tube"];
+function calc(){
+ const lambda=+$("wavelength").value/1000, na=+$("na").value, n=+$("medium").value;
+ const mag=+$("mag").value, px=+$("pixel").value, tube=+$("tube").value, total=mag*tube;
+ $("wlv").textContent=$("wavelength").value+" nm";
+ $("nav").textContent=na.toFixed(2);
+ $("magv").textContent=mag+"×";
+ $("pixelv").textContent=px.toFixed(1)+" µm";
+ $("tubev").textContent=tube.toFixed(2)+"×";
+ const invalid=na>n;
+ $("na").max=(Math.min(1.49,n)).toFixed(2);
+ if(invalid){$("verdict").textContent="Invalid combination: numerical aperture cannot exceed the immersion medium refractive index. Lower NA or change the medium.";["rayleigh","abbe","airy","sample","nyquist","ratio"].forEach(id=>$(id).textContent="—");$("meter").style.width="0%";return;}
+ const ray=0.61*lambda/na, abbe=lambda/(2*na), airy=1.22*lambda/na, sample=px/total, target=ray/2, ratio=sample/target;
+ const fmt=x=>x.toFixed(3);
+ $("rayleigh").textContent=fmt(ray);$("abbe").textContent=fmt(abbe);$("airy").textContent=fmt(airy);$("sample").textContent=fmt(sample);$("nyquist").textContent=fmt(target);$("ratio").textContent=ratio.toFixed(2)+"×";
+ if(ratio<=1){$("verdict").textContent="Sampling meets this model's Nyquist target. Optical resolution may still be limited by aberrations, contrast, noise and specimen conditions."; }
+ else {$("verdict").textContent="Undersampled against this model's target. The camera pixels are too large at the specimen plane to sample the estimated Rayleigh detail at the stated Nyquist criterion.";}
+ $("meter").style.width=Math.max(0,Math.min(100,100/ratio))+"%";
+}
+ids.forEach(id=>$(id).addEventListener("input",calc));
+$("medium").addEventListener("change",()=>{const n=+$("medium").value;$("na").max=Math.min(1.49,n).toFixed(2);if(+$("na").value>n)$("na").value=n.toFixed(2);calc();});
+calc();
+})();
+</script>
+</body></html>
