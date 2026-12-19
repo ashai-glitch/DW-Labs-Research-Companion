@@ -5,7 +5,8 @@ on:
     paths:
       - "*.html"
       - "*.css"
-      - "assets/**"\n      - "artwork/**"
+      - "assets/**"
+      - "artwork/**"
       - "robots.txt"
       - "sitemap.xml"
       - ".github/workflows/pages.yml"
