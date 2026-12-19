@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://ashai-glitch.github.io/DW-Labs-Research-Companion/sitemap.xml
