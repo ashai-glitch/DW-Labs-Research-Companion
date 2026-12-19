@@ -22,17 +22,18 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out main branch
-        uses: actions/checkout@v4
-        with:
-          ref: refs/heads/main
-          fetch-depth: 0
+      - name: Download main branch source archive
+        run: |
+          mkdir site
+          curl --fail --location --silent --show-error \
+            https://api.github.com/repos/ashai-glitch/DW-Labs-Research-Companion/tarball/refs/heads/main \
+            | tar -xz --strip-components=1 -C site
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload static site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: site
   deploy:
     environment:
       name: github-pages
