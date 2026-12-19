@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TomoGalv — Light, Time & Curvature | DW Labs</title>
+<style>
+:root{color-scheme:dark;--gold:#d7b56d;--cyan:#72dce8;--ink:#080b12;--panel:#111824}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 15%,#172638 0,#080b12 58%);color:#e9eef5;font:16px/1.55 system-ui,sans-serif}
+header,main,footer{max-width:1120px;margin:auto;padding:24px}header{padding-top:38px}
+.kicker{color:var(--gold);letter-spacing:.16em;text-transform:uppercase;font-size:.75rem}
+h1{font-size:clamp(2rem,5vw,4rem);line-height:1.03;margin:.45rem 0}h2{font-size:1.25rem;color:var(--cyan)}
+.lede{max-width:760px;color:#bac8d8}.stage{border:1px solid #344456;border-radius:18px;overflow:hidden;background:#02040a;box-shadow:0 20px 80px #0008}
+canvas{display:block;width:100%;height:min(65vw,620px);min-height:330px}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;padding:18px;background:#101722}
+label{display:block;font-size:.9rem;color:#c8d5e2}input{width:100%;accent-color:var(--cyan);margin-top:10px}
+.value{color:var(--gold);font-variant-numeric:tabular-nums}
+button{background:#1b2b3b;border:1px solid #557184;color:#eaf7fa;padding:9px 14px;border-radius:9px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:22px 0}
+.card{background:#101722;border:1px solid #29394a;border-radius:14px;padding:18px}.tag{font-size:.72rem;color:var(--gold);text-transform:uppercase;letter-spacing:.1em}
+small,.muted{color:#9eafc0}.formula{font-family:ui-monospace,monospace;color:#c4eff2;background:#0a121b;padding:10px;border-radius:8px;overflow-wrap:anywhere}
+a{color:var(--cyan)}footer{color:#8d9bab;font-size:.85rem;padding-bottom:42px}
+@media(max-width:600px){header,main,footer{padding:17px}canvas{min-height:290px}}
+</style>
+</head>
+<body>
+<header>
+<div class="kicker">DW Labs · TomoGalv · Interactive research visualization 001</div>
+<h1>Light, Time<br>&amp; Curvature</h1>
+<p class="lede">A controllable visual study of how a massive object changes the apparent paths of background light, and how gravitational time dilation varies with distance from a Schwarzschild black hole.</p>
+<div class="row"><span class="tag">Originating research direction: ASH</span><span class="muted">Visual implementation: DW Labs</span></div>
+</header>
+<main>
+<section class="stage" aria-label="Interactive black hole lensing visualization">
+<canvas id="field"></canvas>
+<div class="controls">
+<label>Mass / Schwarzschild scale <span class="value" id="massv">1.00×</span><input id="mass" type="range" min=".55" max="1.8" value="1" step=".01"></label>
+<label>Visible lensing strength <span class="value" id="lensv">1.00×</span><input id="lens" type="range" min=".25" max="1.5" value="1" step=".01"></label>
+<label>Time-dilation overlay <span class="value" id="timev">On</span><input id="time" type="checkbox" checked></label>
+<label>Additional-axis projection <span class="value" id="fifthv">Off</span><input id="fifth" type="checkbox"></label>
+<div class="row"><button id="pause">Pause animation</button><button id="reset">Reset view</button></div>
+</div>
+</section>
+<div class="notes">
+<article class="card"><div class="tag">Established physics · weak-field illustration</div><h2>Light bending</h2><p>For a light ray passing a spherical mass at impact parameter <i>b</i>, the leading weak-field deflection is approximately:</p><div class="formula">α ≈ 4GM / (c²b) = 2rₛ / b</div><p class="muted">The shader uses a bounded screen-space approximation to make the effect visible. It is not a full general-relativistic ray tracer and is not accurate near the photon sphere.</p></article>
+<article class="card"><div class="tag">Established physics · Schwarzschild exterior</div><h2>Gravitational time dilation</h2><p>For a stationary clock outside a non-rotating spherical mass, relative to a distant observer:</p><div class="formula">dτ/dt = √(1 − rₛ/r)</div><p class="muted">Here rₛ = 2GM/c² and r is the Schwarzschild radial coordinate. The overlay visualizes this factor; it does not make time a form of mass.</p></article>
+<article class="card"><div class="tag">ASH research direction · exploratory</div><h2>TomoGalv / additional dimension</h2><p>The optional projection layer adds a geometric coordinate to the visual field as a way to explore the fifth-dimension question. It is an artistic and mathematical visualization setting—not evidence that an extra physical dimension exists, nor a view from inside an event horizon.</p></article>
+</div>
+<article class="card"><div class="tag">Research integrity</div><h2>What this model does—and does not—claim</h2><p>This is a teaching and exploration instrument. The mass control changes the displayed scale; the lens control changes the strength of the illustrative mapping. It does not simulate matter accretion, spin, plasma magnetohydrodynamics, gravitational-wave emission, or exact null geodesics. The time-dilation relation is shown separately from the artistic lensing map so the two are not conflated.</p><p class="muted">Next scientific version: implement and validate numerical null-geodesic integration, add a documented rotating (Kerr) case only after the Schwarzschild baseline is checked, and compare against published reference trajectories.</p></article>
+</main>
+<footer>DW Labs LLC · TomoGalv visual study · ASH-originated research direction. The scientific relations shown are established results where explicitly labeled; broader cosmological interpretations remain open research hypotheses.</footer>
+<script>
+const canvas=document.getElementById('field'),gl=canvas.getContext('webgl2',{antialias:false,alpha:false});
+if(!gl){document.querySelector('.stage').insertAdjacentHTML('beforeend','<p style="padding:18px">This browser does not expose WebGL2. Try a current browser with hardware acceleration enabled.</p>');}
+else{
+const vs=`#version 300 es
+void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.0-1.0,0,1);}`;
+const fs=`#version 300 es
+precision highp float;
+out vec4 fragColor;
+uniform vec2 u_res; uniform float u_time,u_mass,u_lens,u_showTime,u_fifth;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+void main(){
+ vec2 uv=(gl_FragCoord.xy-.5*u_res)/u_res.y;
+ float r=length(uv); float rs=.105*u_mass;
+ float rn=max(r/rs,1.001);
+ float bend=min(.62,u_lens*2.0/max(rn,1.45));
+ vec2 warped=uv;
+ if(r>.0001) warped+=normalize(uv)*bend*.10;
+ float stars=0.0;
+ for(int i=0;i<3;i++){
+  float scale=180.0*pow(1.8,float(i));
+  vec2 cell=floor((warped+vec2(float(i)*.17))*scale);
+  vec2 local=fract((warped+vec2(float(i)*.17))*scale)-.5;
+  float h=hash(cell+float(i)*91.0);
+  float dotstar=smoothstep(.045,.0,length(local))*step(.996,h);
+  stars+=dotstar*(.5+.5*hash(cell+4.0));
+ }
+ float diskR=length(uv*vec2(1.0,.48));
+ float ring=exp(-pow((diskR-rs*1.85)/(rs*.18),2.0));
+ float inner=exp(-pow((diskR-rs*1.25)/(rs*.10),2.0));
+ float horizon=smoothstep(rs*1.01,rs*.94,r);
+ float photon=smoothstep(rs*2.85,rs*2.72,r)* (1.0-smoothstep(rs*3.05,rs*2.95,r));
+ float glow=exp(-r/(rs*4.0));
+ vec3 col=vec3(.006,.012,.025)+stars*vec3(.66,.82,1.0);
+ col+=ring*vec3(1.0,.42,.12)*1.5+inner*vec3(.3,.75,1.0)*.65;
+ col+=photon*vec3(.3,.78,1.0)*.35+glow*vec3(.035,.12,.2);
+ if(u_showTime>.5){
+  float dilation=sqrt(max(0.0,1.0-1.0/rn));
+  float band=exp(-pow((rn-1.8)/.34,2.0));
+  col=mix(col,col*vec3(.28,.62,1.15)+vec3(.02,.04,.09),band*.62);
+  col+=vec3(.08,.32,.55)*(1.0-dilation)*.18*exp(-rn*.25);
+ }
+ if(u_fifth>.5){
+  float phase=atan(uv.y,uv.x);
+  float proj=sin(phase*5.0+rn*.9+u_time*.18);
+  float grid=pow(max(0.0,1.0-abs(fract((rn+proj*.16)*.42)-.5)*12.0),5.0);
+  col+=vec3(.28,.12,.55)*grid*.22;
+ }
+ col*=horizon;
+ float vignette=smoothstep(1.5,.12,r);
+ col*=vignette;
+ fragColor=vec4(pow(max(col,0.0),vec3(.85)),1.0);
+}`;
+function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s}
+const p=gl.createProgram();gl.attachShader(p,shader(gl.VERTEX_SHADER,vs));gl.attachShader(p,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));gl.useProgram(p);
+const loc=n=>gl.getUniformLocation(p,n),U={res:loc('u_res'),time:loc('u_time'),mass:loc('u_mass'),lens:loc('u_lens'),show:loc('u_showTime'),fifth:loc('u_fifth')};
+const mass=document.getElementById('mass'),lens=document.getElementById('lens'),time=document.getElementById('time'),fifth=document.getElementById('fifth');
+let paused=false,start=performance.now(),frozen=0;
+function resize(){const d=Math.min(devicePixelRatio||1,2),w=Math.max(1,Math.floor(canvas.clientWidth*d)),h=Math.max(1,Math.floor(canvas.clientHeight*d));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h)}}
+function draw(now){resize();gl.uniform2f(U.res,canvas.width,canvas.height);gl.uniform1f(U.time,paused?frozen:(now-start)/1000);gl.uniform1f(U.mass,+mass.value);gl.uniform1f(U.lens,+lens.value);gl.uniform1f(U.show,time.checked?1:0);gl.uniform1f(U.fifth,fifth.checked?1:0);gl.drawArrays(gl.TRIANGLES,0,3);requestAnimationFrame(draw)}
+function update(){document.getElementById('massv').textContent=(+mass.value).toFixed(2)+'×';document.getElementById('lensv').textContent=(+lens.value).toFixed(2)+'×';document.getElementById('timev').textContent=time.checked?'On':'Off';document.getElementById('fifthv').textContent=fifth.checked?'On · exploratory':'Off'}
+[mass,lens,time,fifth].forEach(x=>x.addEventListener('input',update));document.getElementById('pause').onclick=()=>{paused=!paused;if(paused)frozen=(performance.now()-start)/1000;else start=performance.now()-frozen*1000;document.getElementById('pause').textContent=paused?'Resume animation':'Pause animation'};document.getElementById('reset').onclick=()=>{mass.value=1;lens.value=1;time.checked=true;fifth.checked=false;paused=false;start=performance.now();document.getElementById('pause').textContent='Pause animation';update()};update();requestAnimationFrame(draw);
+}
+</script>
+</body></html>
