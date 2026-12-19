@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GrowingUp360 — The Art of Discovery | ASH</title>
+<style>
+:root{color-scheme:dark;--ink:#05090d;--gold:#d8b46b;--teal:#80d8e5;--line:#27333c}
+*{box-sizing:border-box}body{margin:0;background:var(--ink);color:#e8edf1;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:none;margin:auto;padding:0 0 36px}
+.sitebar{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:18px;padding:15px clamp(16px,4vw,54px);background:rgba(5,9,13,.91);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.brand{font-size:12px;font-weight:800;letter-spacing:.2em}.brand small{display:block;font-size:9px;font-weight:500;letter-spacing:.17em;color:#aebdc6;margin-top:4px}
+.navs{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.navs details{position:relative}.navs summary,.navs a{list-style:none;cursor:pointer;border:1px solid #35434d;border-radius:99px;padding:8px 12px;color:#dbe4e8;font-size:11px;text-decoration:none;white-space:nowrap}.navs summary::-webkit-details-marker{display:none}.navs details[open] summary{border-color:var(--gold)}
+.menu{position:absolute;top:40px;right:0;width:230px;padding:8px;background:#0c151c;border:1px solid #35434d;border-radius:12px;box-shadow:0 18px 50px #000b;display:grid;gap:5px}.menu a{border:0;border-radius:7px;white-space:normal}.menu a:hover{background:#1b2a34}
+.hero{padding:clamp(25px,4vw,52px) clamp(16px,4vw,54px) 16px}.hero .eyebrow{color:var(--gold);letter-spacing:.18em;text-transform:uppercase;font-size:10px;font-weight:700}.hero h1{font-size:clamp(30px,5vw,60px);line-height:.98;margin:9px 0 13px;letter-spacing:-.045em}.hero p{max-width:760px}
+.workspace{padding:0 clamp(12px,2.5vw,32px)}.stage{border:1px solid #293746;border-radius:16px;overflow:hidden;background:#02070d;box-shadow:0 24px 80px #0008}
+.archive{margin:34px clamp(16px,4vw,54px) 0;border-top:1px solid var(--line);padding-top:24px}.archive h2{font-size:clamp(23px,3vw,36px);letter-spacing:-.03em;margin:0 0 8px}.archive>p{margin-bottom:18px}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.card{border:1px solid #263642;background:#0a1218;border-radius:13px;padding:17px;min-height:135px}.card h3{margin:0 0 8px;font-size:15px;color:#e9d4a4}.card p{font-size:12px;line-height:1.6}.archive details{border:1px solid #293946;border-radius:11px;margin:9px 0;background:#091117}.archive details summary{padding:14px 16px;cursor:pointer;font-size:13px;color:#e2e9e8}.archive details .detail{padding:0 16px 16px;color:#b6c4cc;font-size:13px;line-height:1.7;max-width:850px}.pill{display:inline-block;border:1px solid #344651;border-radius:99px;padding:4px 9px;margin:4px 4px 0 0;font-size:10px;color:#c6d4da}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.sitebar{align-items:flex-start;flex-direction:column}.navs{gap:6px}.menu{left:0;right:auto}}
+@media(max-width:500px){.cards{grid-template-columns:1fr}.navs summary,.navs a{font-size:10px;padding:7px 9px}}
+header{display:flex;gap:18px;align-items:end;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+.eyebrow{color:var(--gold);letter-spacing:.18em;text-transform:uppercase;font-size:11px;font-weight:700}
+h1{font-size:clamp(25px,4vw,43px);line-height:1.05;margin:6px 0 8px;letter-spacing:-.035em}
+p{color:#b8c5d0;max-width:760px;margin:0}
+.stage{position:relative;border:1px solid #293746;border-radius:16px;overflow:hidden;background:#02070d;box-shadow:0 24px 80px #0008}
+canvas{display:block;width:100%;height:min(68vh,690px);min-height:330px;touch-action:pan-y}
+.badge{position:absolute;left:14px;top:14px;background:#07111bcc;border:1px solid #ffffff22;border-radius:99px;padding:7px 11px;font-size:11px;letter-spacing:.08em;color:#d8e4ed}
+.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 0}
+button{background:#142332;color:#eef5fa;border:1px solid #3a5063;border-radius:10px;padding:10px 14px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--gold)}label{display:flex;gap:8px;align-items:center;color:#c7d2dc;font-size:13px}
+input[type=range]{width:130px;accent-color:var(--gold)}
+.note{border-top:1px solid #263746;padding-top:14px;margin-top:6px;font-size:13px;color:#9eafbd}
+code{color:#e8cf94}
+</style>
+</head>
+<body>
+<nav class="sitebar">
+  <div class="brand">GROWINGUP360 <small>THE ART OF DISCOVERY · ASH · GLSL / RESEARCH</small></div>
+  <div class="navs">
+    <details><summary>Pyramid Math ▾</summary><div class="menu"><a href="#pyramid">Great Pyramid measurements</a><a href="#pyramid">Ratios, angles & proportions</a><a href="#constants">Constants & number theory</a></div></details>
+    <details><summary>Geometry ▾</summary><div class="menu"><a href="#geometry">Sacred geometry</a><a href="#geometry">Recursive patterns</a><a href="#geometry">Lattices & torus studies</a></div></details>
+    <details><summary>Life & Energy ▾</summary><div class="menu"><a href="#biology">Biology & biophysics</a><a href="#energy">Chakra traditions & energy</a><a href="#space">Space, time & cycles</a></div></details>
+    <details><summary>Hart Cascade ▾</summary><div class="menu"><a href="#cascade">Framework overview</a><a href="#ai">Human–AI collaboration</a><a href="#experiments">Experiments & validation</a></div></details>
+    <details><summary>Art & Library ▾</summary><div class="menu"><a href="#art">Art of Discovery · #TIE</a><a href="#music">Music & oscillation</a><a href="#archive">Research library</a></div></details>
+    <a href="#dw-labs">DW Labs ↗</a>
+  </div>
+</nav>
+<header class="hero" id="art">
+  <div><div class="eyebrow">ASH · #TIE · The Art of Discovery</div><h1>GrowingUp360<br><span style="color:var(--gold)">A living map of discovery.</span></h1>
+  <p>The GLSL shader is the face of the site: a living geometric field that opens into the research behind it. Every dropdown is a doorway. Follow the mathematics, biology, symbolism, AI collaboration, artwork, and questions—then keep going deeper. The library is designed to grow.</p></div>
+</header>
+<div class="workspace" id="experience"><section class="stage">
+  <canvas id="gl" aria-label="Animated recursive golden geometric shader"></canvas>
+  <div class="badge">LIVE GLSL · GEOMETRY IN MOTION · INTERACTIVE ENTRY</div>
+</section>
+<div class="controls">
+  <button id="pause">Pause motion</button>
+  <button id="reset">Reset view</button>
+  <label>Recurrence <input id="folds" type="range" min="3" max="9" value="7"><span id="foldLabel">7</span></label>
+  <label>Flow <input id="flow" type="range" min="0" max="200" value="100"><span id="flowLabel">1.00×</span></label>
+  <label>Glow <input id="glow" type="range" min="30" max="180" value="100"><span id="glowLabel">1.00×</span></label>
+</div>
+</div>
+<section class="archive" id="research">
+  <div class="eyebrow">The research map</div><h2>One living image. An expanding library.</h2>
+  <p>Open a branch to explore its subject areas. These are navigation containers: original equations, source documents, dated observations, artwork, and research records can be added beneath each one as the library grows.</p>
+  <details id="pyramid"><summary>🔺 Pyramid Mathematics</summary><div class="detail">Great Pyramid dimensions and measurement sources; base, height, slope and angle calculations; proportional comparisons; mathematical models; competing interpretations; and open questions. Measured facts, calculated relationships, and speculative design hypotheses must be kept distinct.</div></details>
+  <details id="geometry"><summary>🌀 Sacred Geometry, Recursion & Lattice</summary><div class="detail">Golden ratio and Fibonacci relationships, circles and spirals, symmetry, recursive patterns, toroidal geometry, lattice structures, E8-related research, and GLSL visual studies. Each entry can include definitions, equations, source notes, rendered examples, and limitations.</div></details>
+  <details id="constants"><summary>🔢 Constants & Number Theory</summary><div class="detail">π, φ, square roots, ratios, dimensional analysis, numerical comparisons, and proposed corrections. Standard mathematical definitions remain clearly separated from ASH's own conjectures or alternative formulations, with calculations shown for checking.</div></details>
+  <details id="biology"><summary>🧬 Biology, Biophysics & Growth</summary><div class="detail">Branching and dendritic structures, cellular and material organization, skin and fiber patterns, growth processes, oscillation, and proposed analogies between biological systems and machine processes. Analogies are starting points for questions, not proof of a shared mechanism.</div></details>
+  <details id="energy"><summary>🧿 Chakras, Energy & Consciousness</summary><div class="detail">Chakra traditions, spiritual symbolism, awareness, perception, and energy concepts across cultural and personal frameworks. Traditional descriptions, personal interpretations, and experimentally testable physical claims are labeled separately and respectfully.</div></details>
+  <details id="space"><summary>🌌 Space, Time & Cycles</summary><div class="detail">Astronomical geometry, orbital cycles, recurrence, time patterns, and observation logs. Each proposed relationship can record its data source, time window, alternative explanations, and what evidence would support or challenge it.</div></details>
+  <details id="cascade"><summary>🧠 Hart Cascade Framework</summary><div class="detail">A home for the framework's overview, versions, diagrams, vocabulary, mathematical proposals, design principles, and research questions. Proprietary implementation details stay private unless ASH explicitly approves their publication. This section should link to approved public summaries rather than expose confidential source material.</div></details>
+  <details id="ai"><summary>🤖 Human–AI Collaboration & PSA</summary><div class="detail">Prompt Service Alignment, collaboration methods, correction loops, workflow evaluations, model comparisons, interaction studies, and reproducible protocols. Published examples should be deliberately selected, with private conversations and sensitive material excluded by default.</div></details>
+  <details id="experiments"><summary>🧪 Experiments, Validation & Open Questions</summary><div class="detail">A structured record for the question, hypothesis, method, baseline, conditions, observations, counterevidence, limitations, results, and next test. Distinguish demonstrated results from untested ideas; preserve failed tests and uncertainty as part of the research history.</div></details>
+  <details id="art"><summary>🎨 The Art of Discovery · #TIE · ASH</summary><div class="detail">Generative art, GLSL shader studies, images, symbolic compositions, identity, visual experiments, and selected works connected to research themes. The shader is not merely decoration: it is the interactive front door into the library and a medium for exploring geometric ideas.</div></details>
+  <details id="music"><summary>🎵 Music, Oscillation & Experiences</summary><div class="detail">Sound, rhythm, oscillation, interactive experiences, and future audio-reactive experiments. Each piece can connect to its visual study, source files, notes, and related research branch when those materials are ready.</div></details>
+  <details id="history"><summary>🏛️ Ancient Knowledge, History & Symbolism</summary><div class="detail">Ancient civilizations, architecture, historical mathematics, mythology, glyphs, and symbolic systems. Claims about history should link to sources; similarities between symbols or numbers should not be treated as proof of a hidden connection on their own.</div></details>
+</section>
+<section class="archive" id="archive">
+  <div class="eyebrow">Research records</div><h2>The library can keep growing.</h2>
+  <details><summary>Shader studies & visual iterations</summary><div class="detail">A home for shader source files, dated versions, visual captures, parameter notes, and observations about what changed between iterations. The current Recursive Waterfall WebGL2 file is the first linked study in this prototype.</div></details>
+  <details><summary>Research notes & working papers</summary><div class="detail">A home for research documents and hypotheses, organized by branch and linked back to the artwork or experiment they informed. Original records should be added from the user's chosen files; this prototype does not invent or fill in missing research.</div></details>
+  <details><summary>Experiments, tests & observations</summary><div class="detail">A record of the question, what was changed, what was observed, what remains uncertain, and the next test. This gives visitors a way to follow the R&D instead of seeing only a polished result.</div></details>
+  <details id="music"><summary>Music, oscillation & future reactive studies</summary><div class="detail">A reserved pathway for audio, rhythm, frequency, and motion experiments. Audio-reactive rendering is a future integration, not currently connected in this prototype.</div></details>
+</section>
+<section class="archive" id="interactions">
+  <div class="eyebrow">Development trail</div><h2>How the idea and the machine worked together</h2>
+  <details><summary>Human–AI interaction records</summary><div class="detail">This section is intended for selected interaction records that explain how an idea changed through questioning, critique, iteration, and rendering. It should use only records deliberately selected for public display; private or sensitive conversations should not be published by default.</div></details>
+  <details><summary>From observation to experiment</summary><div class="detail">Each entry can connect a visual observation to a hypothesis, the experiment used to explore it, the result, and the next question. Claims and hypotheses should remain clearly distinguished from verified findings.</div></details>
+</section>
+<section class="archive" id="dw-labs">
+  <div class="eyebrow">The business doorway</div><h2>GrowingUp360 is the library. DW Labs is the collaboration and licensing side.</h2>
+  <p>GrowingUp360 is the public research library and discovery experience. DW Labs is the separate business side for research collaboration, paid pilots, Prompt Service Alignment, and licensing inquiries.</p>
+  <div class="controls"><a href="https://helloskip.com/b/t-c-c-ashai" style="display:inline-block;background:#142332;color:#eef5fa;border:1px solid #3a5063;border-radius:10px;padding:10px 14px;text-decoration:none">Explore DW Labs / Buy-in ↗</a></div>
+</section>
+<footer class="archive" style="padding-bottom:24px;color:#7f929d;font-size:11px">GrowingUp360 · ASH · #TIE — The Art of Discovery. Single-page prototype with live GLSL, expandable research branches, and a DW Labs doorway. This file is a working draft; it has not been published to the live domain.</footer>
+</main>
+<script>
+const canvas=document.getElementById('gl');
+const gl=canvas.getContext('webgl2',{antialias:true,alpha:false});
+if(!gl){document.body.insertAdjacentHTML('beforeend','<p style="padding:20px">This browser does not support WebGL2. Try a recent Chrome or Firefox browser.</p>');throw new Error('WebGL2 unavailable');}
+const vs=`#version 300 es
+in vec2 position;
+out vec2 uv;
+void main(){uv=position*.5+.5;gl_Position=vec4(position,0.,1.);}`;
+const fs=`#version 300 es
+precision highp float;
+in vec2 uv;
+out vec4 outColor;
+uniform vec2 resolution;
+uniform float time;
+uniform float folds;
+uniform float flow;
+uniform float glow;
+uniform vec2 pointer;
+
+#define PI 3.14159265359
+
+// Replace this illustrative recurrence/folding rule with the user's own rule
+// when supplied. It is intentionally isolated from camera and color logic.
+float recursiveField(vec3 p, float t){
+    float scale=1.0;
+    float d=10.0;
+    float a=0.0;
+    for(int i=0;i<9;i++){
+        if(float(i)>=folds) break;
+        p.xy=abs(p.xy);
+        float ang=0.58 + 0.11*sin(t*0.22+float(i)*0.7);
+        mat2 r=mat2(cos(ang),-sin(ang),sin(ang),cos(ang));
+        p.xy=r*(p.xy-vec2(0.34,0.17));
+        p.z=abs(p.z)-0.22;
+        float box=max(max(abs(p.x)-0.23,abs(p.y)-0.23),abs(p.z)-0.23);
+        d=min(d,box/scale);
+        p*=1.72;
+        scale*=1.72;
+        a+=exp(-5.0*abs(length(p.xy)-0.43));
+    }
+    return d;
+}
+vec3 palette(float x){
+    vec3 deep=vec3(0.015,0.055,0.085);
+    vec3 teal=vec3(0.20,0.66,0.76);
+    vec3 gold=vec3(0.92,0.65,0.27);
+    vec3 ivory=vec3(1.0,0.89,0.66);
+    vec3 c=mix(deep,teal,smoothstep(0.05,0.48,x));
+    c=mix(c,gold,smoothstep(0.42,0.78,x));
+    return mix(c,ivory,smoothstep(0.82,1.0,x)*0.7);
+}
+void main(){
+    vec2 q=(gl_FragCoord.xy-0.5*resolution)/resolution.y;
+    float t=time*flow;
+    float yaw=pointer.x*0.8 + 0.22*sin(t*0.16);
+    float pitch=pointer.y*0.55 + 0.12*cos(t*0.13);
+    vec3 ro=vec3(0.0,0.0,4.2);
+    vec3 rd=normalize(vec3(q,-1.75));
+    mat2 ry=mat2(cos(yaw),-sin(yaw),sin(yaw),cos(yaw));
+    mat2 rx=mat2(cos(pitch),-sin(pitch),sin(pitch),cos(pitch));
+    ro.xz=ry*ro.xz; rd.xz=ry*rd.xz;
+    ro.yz=rx*ro.yz; rd.yz=rx*rd.yz;
+    float travel=0.0; float hit=0.0; float glowline=0.0;
+    vec3 p;
+    for(int i=0;i<92;i++){
+        p=ro+rd*travel;
+        p.xy*=1.0+0.06*sin(t*0.3+p.z*1.4);
+        float d=recursiveField(p,t);
+        glowline+=0.004/(0.018+abs(d))*0.018;
+        if(abs(d)<0.0018){hit=1.0;break;}
+        travel+=max(0.012,abs(d)*0.68);
+        if(travel>9.0)break;
+    }
+    float vignette=1.0-smoothstep(0.45,1.35,length(q));
+    float codeLines=pow(max(0.0,sin((q.x*31.0+q.y*5.0+t*0.2)*PI)),28.0);
+    float waterfall=pow(max(0.0,sin((q.x*24.0+sin(q.x*7.0+t*.12))*PI+t*.65)),18.0);
+    float energy=glow*(glowline*0.15+codeLines*0.07+waterfall*0.05);
+    float structure=hit*(0.55+0.45*sin(p.x*34.0+p.y*27.0+p.z*19.0));
+    vec3 col=palette(clamp(structure+energy,0.0,1.0));
+    col+=vec3(0.18,0.48,0.62)*energy*0.6;
+    col*=vignette;
+    col+=vec3(0.08,0.13,0.18)*glowline*0.09;
+    col=col/(1.0+col*0.42);
+    outColor=vec4(col,1.0);
+}`;
+function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;}
+const program=gl.createProgram();gl.attachShader(program,shader(gl.VERTEX_SHADER,vs));gl.attachShader(program,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(program);
+if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(program));
+gl.useProgram(program);
+const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);
+const loc=gl.getAttribLocation(program,'position');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+const U={resolution:gl.getUniformLocation(program,'resolution'),time:gl.getUniformLocation(program,'time'),folds:gl.getUniformLocation(program,'folds'),flow:gl.getUniformLocation(program,'flow'),glow:gl.getUniformLocation(program,'glow'),pointer:gl.getUniformLocation(program,'pointer')};
+let start=performance.now(),paused=false,pausedAt=0,elapsed=0,px=0,py=0;
+function resize(){const dpr=Math.min(devicePixelRatio||1,1.7),w=Math.floor(canvas.clientWidth*dpr),h=Math.floor(canvas.clientHeight*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);}}
+canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();px=(e.clientX-r.left)/r.width-.5;py=(e.clientY-r.top)/r.height-.5;});
+const folds=document.getElementById('folds'),flow=document.getElementById('flow'),glow=document.getElementById('glow');
+folds.oninput=()=>document.getElementById('foldLabel').textContent=folds.value;
+flow.oninput=()=>document.getElementById('flowLabel').textContent=(flow.value/100).toFixed(2)+'×';
+glow.oninput=()=>document.getElementById('glowLabel').textContent=(glow.value/100).toFixed(2)+'×';
+document.getElementById('pause').onclick=()=>{if(!paused){paused=true;pausedAt=performance.now();document.getElementById('pause').textContent='Resume motion';}else{start+=performance.now()-pausedAt;paused=false;document.getElementById('pause').textContent='Pause motion';}};
+document.getElementById('reset').onclick=()=>{px=0;py=0;folds.value=7;flow.value=100;glow.value=100;folds.oninput();flow.oninput();glow.oninput();};
+function frame(now){resize();elapsed=(paused?pausedAt:now)-start;gl.uniform2f(U.resolution,canvas.width,canvas.height);gl.uniform1f(U.time,elapsed*.001);gl.uniform1f(U.folds,Number(folds.value));gl.uniform1f(U.flow,Number(flow.value)/100);gl.uniform1f(U.glow,Number(glow.value)/100);gl.uniform2f(U.pointer,px,py);gl.drawArrays(gl.TRIANGLES,0,6);requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
