@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="DW Labs generative art studio — create and export original procedural geometric studies.">
-<title>Generative Art Studio — DW Labs</title>
+<meta name="description" content="DW Labs synthetic imaging and procedural visual research studio.">
+<title>Imaging & Generative Studio — DW Labs</title>
 <style>
 :root{--bg:#05090d;--panel:#0b141b;--gold:#d8b46b;--cyan:#80d8e5;--text:#e8edf1;--muted:#aebdc7;--line:#293946}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 0%,#142b35 0,transparent 40%),var(--bg);color:var(--text);font:15px/1.55 system-ui,Segoe UI,sans-serif}
@@ -12,21 +12,21 @@ a{color:var(--cyan)}main{max-width:1180px;margin:auto;padding:24px}.top{display:
 </head>
 <body><main>
 <div class="top"><a href="../../artwork.html">← Art & Visual Research</a><span class="eyebrow">DW Labs · ASH · Creative software</span></div>
-<h1>Generative Art Studio</h1>
-<p class="lead">A browser-based procedural art instrument for exploring recurrence, symmetry, flow, and geometric organization. Adjust the controls, generate a composition, and export the canvas as a PNG.</p>
+<h1>Imaging &amp; Generative Studio</h1>
+<p class="lead">A shared visual research instrument for procedural scenes and synthetic imaging experiments. Switch between microscope, telescope, camera, robotic vision and inspection-camera observation profiles. These profiles transform a generated scene for controlled software tests; they are not physical captures.</p>
 <div class="studio">
 <section class="stage" aria-label="Artwork preview"><div class="canvas-wrap"><canvas id="art" width="1400" height="1160" aria-label="Generated geometric artwork"></canvas></div><div class="caption"><span id="status">Ready · deterministic seed</span><span>1400 × 1160 px · PNG export</span></div></section>
-<aside class="panel"><h2>Composition controls</h2>
+<aside class="panel"><h2>Observation &amp; scene controls</h2>
 <div class="field"><label for="mode">Visual system</label><select id="mode"><option value="lattice">Living lattice</option><option value="orbit">Orbital geometry</option><option value="flow">Flow field</option><option value="fractal">Recursive bloom</option></select></div>
 <div class="field"><label for="palette">Palette</label><select id="palette"><option value="auric">Auric / cyan</option><option value="ember">Ember</option><option value="ocean">Deep ocean</option><option value="mono">Monochrome</option><option value="spectrum">Spectrum</option></select></div>
 <div class="field"><label for="seed">Seed <output id="seedOut">421</output></label><input id="seed" type="number" min="1" max="999999" value="421"></div>
 <div class="field"><label for="complexity">Complexity <output id="complexityOut">7</output></label><input id="complexity" type="range" min="2" max="14" value="7"></div>
 <div class="field"><label for="symmetry">Symmetry <output id="symmetryOut">8</output></label><input id="symmetry" type="range" min="1" max="24" value="8"></div>
 <div class="field"><label for="flow">Flow <output id="flowOut">55</output></label><input id="flow" type="range" min="0" max="100" value="55"></div>
-<div class="field"><label for="scale">Scale <output id="scaleOut">72</output></label><input id="scale" type="range" min="25" max="110" value="72"></div>
+<div class="field"><label for="scale">Scene scale <output id="scaleOut">72</output></label><input id="scale" type="range" min="25" max="110" value="72"></div>\n<div class="field"><label for="sensor">Sensor detail <output id="sensorOut">70</output></label><input id="sensor" type="range" min="10" max="100" value="70"></div>
 <label class="check"><input id="glow" type="checkbox" checked> Soft luminous edges</label>
 <div class="buttons"><button class="primary" id="generate">Generate</button><button id="random">Surprise me</button><button class="wide" id="download">Export PNG</button></div>
-<p class="note">Each seed and control combination produces a repeatable procedural composition. This is a new generative artwork tool, not a reconstruction of missing original ASH artwork and not a scientific simulation. Your exported image is created locally in your browser.</p>
+<p class="note">Each seed and control combination produces a repeatable synthetic scene. Instrument profiles apply illustrative magnification, blur, contrast, vignette and sensor-noise treatments to explore visual pipelines. They are not calibrated optical models, physical microscopy, telescope captures, or validated sensor simulations. Exported images are created locally in your browser.</p>
 </aside></div>
 </main>
 <script>
@@ -41,7 +41,7 @@ const palettes={
  spectrum:['#ff6b8a','#ffc66d','#72dfcf','#7d9cff','#d9a0ff']
 };
 function randFactory(seed){let s=(Number(seed)||1)>>>0;return()=>{s+=0x6D2B79F5;let t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
-function settings(){return{mode:$('mode').value,palette:$('palette').value,seed:Math.max(1,Number($('seed').value)||1),n:+$('complexity').value,sym:+$('symmetry').value,flow:+$('flow').value/100,scale:+$('scale').value/100,glow:$('glow').checked}}
+function settings(){return{mode:$('mode').value,instrument:$('instrument').value,palette:$('palette').value,seed:Math.max(1,Number($('seed').value)||1),n:+$('complexity').value,sym:+$('symmetry').value,flow:+$('flow').value/100,scale:+$('scale').value/100,sensor:+$('sensor').value/100,glow:$('glow').checked}}
 function draw(){
  const p=settings(),R=randFactory(p.seed),W=canvas.width,H=canvas.height,cx=W/2,cy=H/2,min=Math.min(W,H),colors=palettes[p.palette];
  ctx.clearRect(0,0,W,H);ctx.fillStyle='#03080d';ctx.fillRect(0,0,W,H);
@@ -67,15 +67,15 @@ function draw(){
  ctx.globalAlpha=1;let core=ctx.createRadialGradient(0,0,2,0,0,radius*.12);core.addColorStop(0,colors[2]);core.addColorStop(.2,colors[0]);core.addColorStop(1,'#10212a00');ctx.fillStyle=core;ctx.beginPath();ctx.arc(0,0,radius*.12,0,Math.PI*2);ctx.fill();
  ctx.restore();
  // restrained frame and signature
- ctx.globalAlpha=.7;ctx.strokeStyle='#49616a';ctx.lineWidth=2;ctx.strokeRect(28,28,W-56,H-56);ctx.globalAlpha=.85;ctx.fillStyle=colors[0];ctx.font='22px system-ui';ctx.fillText('DW LABS  /  GENERATIVE STUDY',54,H-54);ctx.fillStyle='#aebdc7';ctx.font='16px system-ui';ctx.fillText('ASH · SEED '+p.seed,54,H-28);ctx.globalAlpha=1;
- $('status').textContent='Rendered · '+p.mode+' · seed '+p.seed;
+ ctx.globalAlpha=.7;ctx.strokeStyle='#49616a';ctx.lineWidth=2;ctx.strokeRect(28,28,W-56,H-56);ctx.globalAlpha=.85;ctx.fillStyle=colors[0];ctx.font='22px system-ui';ctx.fillText('DW LABS  /  SYNTHETIC IMAGING STUDY',54,H-54);ctx.fillStyle='#aebdc7';ctx.font='16px system-ui';ctx.fillText('ASH · '+p.instrument.toUpperCase()+' · SEED '+p.seed,54,H-28);ctx.globalAlpha=1;
+ $('status').textContent='Rendered · '+p.instrument+' observation · '+p.mode+' · seed '+p.seed;
 }
-function sync(){for(const id of ['seed','complexity','symmetry','flow','scale'])$(id+'Out').textContent=$(id).value}
-['seed','complexity','symmetry','flow','scale'].forEach(id=>$(id).addEventListener('input',sync));
+function sync(){for(const id of ['seed','complexity','symmetry','flow','scale','sensor'])$(id+'Out').textContent=$(id).value}
+['seed','complexity','symmetry','flow','scale','sensor'].forEach(id=>$(id).addEventListener('input',sync));
 $('generate').addEventListener('click',draw);
 $('random').addEventListener('click',()=>{$('seed').value=1+Math.floor(Math.random()*999999);$('mode').selectedIndex=Math.floor(Math.random()*4);$('palette').selectedIndex=Math.floor(Math.random()*5);$('complexity').value=2+Math.floor(Math.random()*13);$('symmetry').value=3+Math.floor(Math.random()*18);$('flow').value=Math.floor(Math.random()*101);sync();draw()});
-['mode','palette','glow'].forEach(id=>$(id).addEventListener('change',draw));
-$('download').addEventListener('click',()=>{draw();const a=document.createElement('a');a.download='DW-Labs-Generative-Study-'+$('seed').value+'.png';a.href=canvas.toDataURL('image/png');a.click()});
+['mode','instrument','palette','glow'].forEach(id=>$(id).addEventListener('change',draw));
+$('download').addEventListener('click',()=>{draw();const a=document.createElement('a');a.download='DW-Labs-Imaging-Study-'+$('seed').value+'.png';a.href=canvas.toDataURL('image/png');a.click()});
 sync();draw();
 })();
 </script></body></html>
