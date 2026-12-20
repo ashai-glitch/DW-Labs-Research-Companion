@@ -1,0 +1,38 @@
+name: DW Labs Library Governance Check
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "growingup360/**"
+      - "tools/library-governance-check.py"
+      - ".github/workflows/library-checks.yml"
+  pull_request:
+    paths:
+      - "growingup360/**"
+      - "tools/library-governance-check.py"
+      - ".github/workflows/library-checks.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: library-governance
+  cancel-in-progress: true
+
+jobs:
+  validate-library:
+    name: Validate public library structure
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Run non-destructive governance checks
+        run: python tools/library-governance-check.py
