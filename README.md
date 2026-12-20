@@ -10,6 +10,7 @@ This repository is the public research record for DW Labs: publications, researc
 
 ## Start here
 
+- **[GrowingUp360 — The Art of Discovery](growingup360/)** — public library, interactive visual work, subject map, and research archive.
 - **[Read the current preprint: Retained Information Reorganizes Search (v0.3)](publications/Retained_Information_Reorganizes_Search_v0.3.md)**
 - [Research program](research/README.md)
 - [Paid research collaboration and pilot](collaboration/paid-pilot.md)
