@@ -27,6 +27,10 @@ The current public preprint evaluates cross-instance branch-ordering information
 
 The broader DW Labs program investigates relationships among retained information, feedback, environmental conditions, system organization, and transitions between states. Individual claims must be evaluated independently; conceptual connections are not evidence that a unified mechanism has been demonstrated.
 
+### Periodic geometry and the DNA double helix
+
+[Periodic Geometry and the DNA Double Helix](double-helix-periodic-geometry-note.md) records an ASH-originated visual analogy between sine/cosine and DNA's double-helical structure. It separates that human-originated connection from the AI's explanatory parametric model and states what the model does not establish.
+
 ## Evidence labels
 
 - **Observation:** directly recorded or measured.
